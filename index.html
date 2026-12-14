@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jovian Events</title>
+<meta name="description" content="Planner for Jupiter's moon shadow transits, transits, occultations and eclipses at your location.">
+<meta name="theme-color" content="#0a0e1a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <button id="togglePanel" class="icon-btn" aria-label="Show or hide settings" title="Settings">&#9776;</button>
+  <h1>Jovian Events</h1>
+  <span class="grow"></span>
+  <label class="chip-toggle" title="Dim red display for use at the telescope"><input type="checkbox" id="red"> Night red</label>
+  <button id="helpBtn" class="icon-btn" aria-label="Definitions and help" title="Definitions and help">?</button>
+</header>
+
+<main>
+<aside id="panel">
+  <details open>
+    <summary>Location</summary>
+    <div class="row2">
+      <label>Latitude &deg;N<input type="number" id="lat" step="0.0001" min="-90" max="90" inputmode="decimal"></label>
+      <label>Longitude &deg;E<input type="number" id="lon" step="0.0001" min="-180" max="180" inputmode="decimal"></label>
+    </div>
+    <label>City preset<select id="city"></select></label>
+    <div class="row2">
+      <button id="geo" class="btn">Use my location</button>
+      <label class="chip-toggle"><input type="checkbox" id="utc"> Show UT</label>
+    </div>
+    <label>Time zone<input type="text" id="tz" list="tzlist" autocomplete="off"></label>
+    <datalist id="tzlist"></datalist>
+    <p class="hint" id="locMsg"></p>
+  </details>
+
+  <details open>
+    <summary>Dates</summary>
+    <div class="seg" id="rangeSeg">
+      <button data-range="week">Next 7 days</button>
+      <button data-range="month">Next 30 days</button>
+      <button data-range="year">Next year</button>
+      <button data-range="custom">Custom</button>
+    </div>
+    <div class="row2" id="customDates">
+      <label>From<input type="date" id="dFrom"></label>
+      <label>To<input type="date" id="dTo"></label>
+    </div>
+  </details>
+
+  <details open>
+    <summary>Events to list</summary>
+    <div class="seg small" id="typePresets">
+      <button data-preset="all">All</button>
+      <button data-preset="shadows">Shadows</button>
+      <button data-preset="multi">Multiple only</button>
+    </div>
+    <label class="check"><input type="checkbox" data-type="shadow"> Shadow transits (single)</label>
+    <label class="check"><input type="checkbox" data-type="multi"> Multiple shadow transits (double / triple)</label>
+    <label class="check"><input type="checkbox" data-type="transit"> Moon transits</label>
+    <label class="check"><input type="checkbox" data-type="occ"> Occultations (behind Jupiter)</label>
+    <label class="check"><input type="checkbox" data-type="ecl"> Eclipses (in Jupiter's shadow)</label>
+    <div class="moons" id="moonSel"></div>
+    <label>Min. time with shadows simultaneously on the disk (min)<input type="number" id="minSimul" min="0" step="1"></label>
+  </details>
+
+  <details open>
+    <summary>Visibility filters</summary>
+    <div class="row2">
+      <label>Jupiter altitude at least (&deg;)<input type="number" id="minAlt" step="1" min="-10" max="90"></label>
+      <label>Sun altitude at most (&deg;)<input type="number" id="maxSun" step="1" min="-30" max="90"></label>
+    </div>
+    <div class="seg small" id="sunSeg">
+      <button data-sun="90">Any</button>
+      <button data-sun="-6">Civil &minus;6&deg;</button>
+      <button data-sun="-12">Nautical &minus;12&deg;</button>
+      <button data-sun="-18">Astron. &minus;18&deg;</button>
+    </div>
+    <div class="row2">
+      <label>Earth's Moon at least (&deg;) from Jupiter<input type="number" id="minSep" step="1" min="0" max="180"></label>
+      <label class="check lower"><input type="checkbox" id="sepUp"> only when the Moon is above the horizon</label>
+    </div>
+    <label>Required visibility
+      <select id="visMode">
+        <option value="part">At least N minutes of the event</option>
+        <option value="whole">The whole event</option>
+      </select>
+    </label>
+    <label id="visMinWrap">N (minutes)<input type="number" id="visMin" min="1" step="1"></label>
+    <p class="hint">Occultations and eclipses are judged at the instant they happen. For multiple shadow transits the test applies to the period when all the shadows are on the disk together.</p>
+  </details>
+
+  <details>
+    <summary>Eyepiece view</summary>
+    <label>Optics
+      <select id="optics">
+        <option value="diagonal">Refractor + diagonal (mirror image)</option>
+        <option value="newton">Newtonian / straight-through (rotated 180&deg;)</option>
+        <option value="atlas">Sky chart (N up, E left)</option>
+      </select>
+    </label>
+    <label>Mount
+      <select id="mount">
+        <option value="eq">Equatorial (celestial north up)</option>
+        <option value="altaz">Alt-az (zenith up)</option>
+      </select>
+    </label>
+  </details>
+
+  <button id="go" class="btn primary big">Find events</button>
+  <div id="progress" hidden><div class="bar"><span id="barFill"></span></div><button id="cancel" class="btn">Cancel</button></div>
+</aside>
+
+<section id="results">
+  <div class="toolbar">
+    <div id="summary" class="summary">Set your location and press <b>Find events</b>.</div>
+    <span class="grow"></span>
+    <button id="csv" class="btn" disabled>CSV</button>
+    <button id="ics" class="btn" disabled>Calendar (.ics)</button>
+  </div>
+  <div class="table-wrap">
+    <table id="tbl">
+      <thead><tr>
+        <th data-sort="t">When</th>
+        <th data-sort="type">Event</th>
+        <th class="mhide" data-sort="dur">Length</th>
+        <th class="mhide" data-sort="alt">Jupiter</th>
+        <th class="wide" data-sort="sun">Sun</th>
+        <th class="wide" data-sort="sep">Moon</th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <p class="foot">Tap an event to see Jupiter's disk and step through the event. Times are what you would see from your location (light-time included).</p>
+</section>
+</main>
+
+<div id="viewer" hidden role="dialog" aria-modal="true" aria-label="Event viewer">
+  <div class="v-head">
+    <button id="vClose" class="btn">&larr; Back</button>
+    <div class="v-title" id="vTitle"></div>
+    <button id="vPrev" class="icon-btn" title="Previous event in list">&#8249;</button>
+    <button id="vNext" class="icon-btn" title="Next event in list">&#8250;</button>
+  </div>
+  <div class="v-body">
+    <div class="v-left">
+      <div class="canvas-wrap"><canvas id="cv"></canvas></div>
+      <div class="v-time" id="vTime"></div>
+      <input type="range" id="vSlider" min="0" max="100" step="1" value="0" aria-label="Time">
+      <div class="v-controls">
+        <button id="vBack10" class="btn" title="Back 10 min">&minus;10m</button>
+        <button id="vBack1" class="btn" title="Back 1 min">&minus;1m</button>
+        <button id="vPlay" class="btn primary">&#9654; Play</button>
+        <button id="vFwd1" class="btn" title="Forward 1 min">+1m</button>
+        <button id="vFwd10" class="btn" title="Forward 10 min">+10m</button>
+      </div>
+      <div class="v-opts">
+        <label>Speed<select id="vSpeed"><option value="15">15 s/s</option><option value="60" selected>1 min/s</option><option value="180">3 min/s</option><option value="600">10 min/s</option></select></label>
+        <label>Field<select id="vZoom"><option value="1.55">Disk</option><option value="7">Inner moons</option><option value="28">Whole system</option></select></label>
+        <label class="check"><input type="checkbox" id="vLabels" checked> Labels</label>
+        <label class="check"><input type="checkbox" id="vFlipH"> Flip &harr;</label>
+        <label class="check"><input type="checkbox" id="vFlipV"> Flip &varr;</label>
+      </div>
+      <div class="v-opts">
+        <label>Optics
+          <select id="vOptics">
+            <option value="diagonal">Refractor + diagonal</option>
+            <option value="newton">Newtonian</option>
+            <option value="atlas">Sky chart</option>
+          </select>
+        </label>
+        <label>Mount
+          <select id="vMount"><option value="eq">Equatorial</option><option value="altaz">Alt-az</option></select>
+        </label>
+      </div>
+    </div>
+    <div class="v-right">
+      <h3>Key times</h3>
+      <ul id="vContacts" class="contacts"></ul>
+      <h3>Moons now</h3>
+      <table class="mini" id="vMoons"></table>
+      <h3>Sky now</h3>
+      <div id="vSky" class="sky"></div>
+      <p class="hint" id="vNote"></p>
+    </div>
+  </div>
+</div>
+
+<dialog id="help">
+  <form method="dialog"><button class="btn close">Close</button></form>
+  <h2>Definitions</h2>
+  <dl>
+    <dt>Shadow transit</dt><dd>The moon's shadow crosses Jupiter's disk. <b>Start/end</b> in the list are the first and last contact of the shadow's edge with the limb. In the viewer, "shadow centre on limb" is the moment most almanacs publish (about 2&ndash;4 minutes after first contact).</dd>
+    <dt>Multiple shadow transit</dt><dd>Two or more shadows <b>fully</b> on the disk at the same time. The listed interval is the period when all of them are together.</dd>
+    <dt>Moon transit</dt><dd>The moon itself passes in front of Jupiter's disk.</dd>
+    <dt>Occultation</dt><dd>The moon passes behind Jupiter's disk (disappearance D, reappearance R). The time is when the moon's centre crosses the limb.</dd>
+    <dt>Eclipse</dt><dd>The moon enters (D) or leaves (R) Jupiter's shadow. The time is when the moon's centre crosses the half-light edge of the shadow; the fade lasts a few minutes either side (shown in the details).</dd>
+    <dt>Twilight limits</dt><dd>Sun at &minus;6&deg; is the end of civil twilight, &minus;12&deg; nautical twilight, &minus;18&deg; astronomical darkness.</dd>
+    <dt>Accuracy</dt><dd>Satellite positions use the L1.2 theory via astronomy-engine; published event times agree to about one minute. Shadows are drawn with the moon's own radius; the real shadow edge is soft.</dd>
+  </dl>
+</dialog>
+
+<script src="vendor/astronomy.browser.min.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

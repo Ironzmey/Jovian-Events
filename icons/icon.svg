@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <clipPath id="disk"><circle cx="256" cy="256" r="150"/></clipPath>
+    <radialGradient id="shade" cx="45%" cy="42%" r="62%">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="0.7" stop-color="#2a1a0e" stop-opacity="0.15"/>
+      <stop offset="1" stop-color="#1a0f08" stop-opacity="0.6"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="#0a0e1a"/>
+  <g clip-path="url(#disk)">
+    <rect x="100" y="100" width="312" height="312" fill="#d9bf98"/>
+    <rect x="100" y="150" width="312" height="26" fill="#a86a46"/>
+    <rect x="100" y="206" width="312" height="14" fill="#c08a5e"/>
+    <rect x="100" y="238" width="312" height="30" fill="#ead7b2"/>
+    <rect x="100" y="292" width="312" height="34" fill="#9c5e3e"/>
+    <rect x="100" y="346" width="312" height="18" fill="#b9946c"/>
+    <rect x="100" y="376" width="312" height="40" fill="#8c7458"/>
+    <circle cx="256" cy="256" r="150" fill="url(#shade)"/>
+    <ellipse cx="318" cy="232" rx="30" ry="29" fill="#050405" opacity="0.93"/>
+    <ellipse cx="200" cy="318" rx="22" ry="21" fill="#050405" opacity="0.93"/>
+  </g>
+  <circle cx="256" cy="256" r="150" fill="none" stroke="#ffffff" stroke-opacity="0.12" stroke-width="2"/>
+  <circle cx="88" cy="262" r="17" fill="#f0d36a"/>
+  <circle cx="440" cy="250" r="12" fill="#ece9e2"/>
+  <circle cx="404" cy="104" r="9" fill="#bba98f"/>
+</svg>
