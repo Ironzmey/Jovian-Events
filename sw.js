@@ -1,5 +1,5 @@
 /* Offline cache for Jovian Events. Bump VERSION when files change. */
-const VERSION = 'jovev-v1';
+const VERSION = 'jovev-v2';
 const FILES = [
   './', './index.html', './style.css', './app.js', './engine.js',
   './vendor/astronomy.browser.min.js', './manifest.webmanifest',
