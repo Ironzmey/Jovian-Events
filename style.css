@@ -49,8 +49,8 @@ input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--accent); }
 .seg.small button { font-size: 12.5px; padding: 6px 8px; min-height: 32px; }
 .seg button.on { background: #1d4ea0; border-color: #2f6fd6; color: #fff; }
 
-.moons { display: flex; gap: 8px; margin: 8px 0; }
-.moons label { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--line); border-radius: 8px; padding: 6px; margin: 0; cursor: pointer; font-size: 13px; color: var(--text); background: var(--panel2); }
+.moons { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.moons label { flex: 1 1 40%; display: flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--line); border-radius: 8px; padding: 6px; margin: 0; cursor: pointer; font-size: 13px; color: var(--text); background: var(--panel2); }
 
 #progress { margin-top: 10px; display: flex; gap: 8px; align-items: center; }
 .bar { flex: 1; height: 10px; border-radius: 6px; background: var(--panel2); overflow: hidden; border: 1px solid var(--line); }
@@ -119,8 +119,8 @@ dd { margin: 2px 0 0; color: var(--text); }
   .mob { display: block; }
   th.mhide, td.mhide { display: none; }
   .evt { min-width: 0; }
-  main { grid-template-columns: 1fr; }
-  #panel { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--line); }
+  main { display: block; }
+  #panel { position: static; max-height: none; height: auto; overflow: visible; border-right: 0; border-bottom: 1px solid var(--line); }
   body.panel-hidden #panel { display: none; }
   th.wide, td.wide { display: none; }
   .v-body { grid-template-columns: 1fr; padding: 10px 10px 30px; }
